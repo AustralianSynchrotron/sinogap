@@ -600,6 +600,7 @@ class Discriminator(nn.Module):
         deepChans = postStripeShape[1]
         self.deepDiscriminator = SubDiscriminatorTemplate(4, False, deepChans, deepChans, 0, deepFloors,
                                                           body=True, inShape=postStripeShape)
+        self.stripe2brick = 0.5
 
 
     def forward(self, images):
@@ -635,7 +636,7 @@ class Discriminator(nn.Module):
             dwTrain = encoder(dwTrain)
         stripeResults = self.deepDiscriminator.body(dwTrain).view(images.shape[0],1)
 
-        return ( brickResults + stripeResults ) / 2
+        return (1-self.stripe2brick) *  brickResults + self.stripe2brick * stripeResults
         #return stripeResults
 
 
